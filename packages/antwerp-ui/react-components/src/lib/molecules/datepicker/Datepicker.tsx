@@ -182,7 +182,9 @@ export function Datepicker({
           value={inputProps.value || formattedValue}
           onChange={handleChange}
           state={dateInvalidError ? 'error' : inputProps?.state}
-          ariaDescribedBy={`${inputProps?.id}--description`}
+          ariaDescribedBy={
+            dateInvalidError || inputProps?.description ? `${inputProps?.id}--description` : undefined
+          }
         />
         <Icon
           tabIndex={0}

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded the `Icon` component so it can be used in SSR contexts
 - Upgraded the `Modal` component so it can be used in SSR contexts
 - Fixed an issue in the `Tooltip` component where it was possible to provide an invalid id attribute
+- Fixed an issue where the `Datepicker` rendered an unnecessary ARIA attribute in some cases
 
 ## 7.12.0 - 2026-03-13
 
