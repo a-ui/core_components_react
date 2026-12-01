@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 export interface AutocompleteProps {
   id?: string;
   label?: string;
-  items?: { value: string; label: string; subLabel?: string; key?: string }[];
+  items?: { value: string; label: string; subLabel?: string; key?: string; iconLeft?: string; iconRight?: string }[];
   name?: string;
   multiple?: boolean;
   required?: boolean;
