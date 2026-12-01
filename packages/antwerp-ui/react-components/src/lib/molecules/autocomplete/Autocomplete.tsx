@@ -18,6 +18,7 @@ export function Autocomplete({
   onInputChange,
   onChange,
   noResultsText = 'Geen resultaten',
+  stickyHeader,
   qa,
   description,
   state,
@@ -35,6 +36,7 @@ export function Autocomplete({
   const selectedValue = value || value === '' ? value : selected;
 
   const flyoutRef = React.useRef(null);
+  const stickyHeaderRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (value && !multiple) {
@@ -56,8 +58,22 @@ export function Autocomplete({
       const current = flyoutRef.current as HTMLDivElement;
       const highlighted = current.querySelector(`.a-list__item:nth-child(${cursor + 1})`);
       highlighted?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      highlighted && scrollBelowStickyHeader(highlighted);
     }
   }, [cursor]);
+
+  const scrollBelowStickyHeader = (element: Element) => {
+    const header = stickyHeaderRef.current;
+    const scrollContainer = header?.parentElement;
+    if (!header || !scrollContainer) return;
+    const hiddenHeight = header.getBoundingClientRect().bottom - element.getBoundingClientRect().top;
+    if (hiddenHeight > 0) scrollContainer.scrollTop -= hiddenHeight;
+  };
+
+  const isInsideFlyout = (element: EventTarget | null) => {
+    const flyout = flyoutRef.current as HTMLDivElement | null;
+    return !!flyout?.contains(element as Node);
+  };
 
   const handleStateChange = (state: boolean) => {
     setIsOpen(state);
@@ -106,6 +122,16 @@ export function Autocomplete({
     closeFlyout();
   };
 
+  const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    if (stickyHeader && isInsideFlyout(e.relatedTarget)) return;
+    setValueBack();
+  };
+
+  const handleStickyHeaderBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (isInsideFlyout(e.relatedTarget)) return;
+    setValueBack();
+  };
+
   const onEnter = () => {
     const highlighted = results && results[cursor];
     if (highlighted) {
@@ -148,7 +174,7 @@ export function Autocomplete({
           id={id}
           name={name}
           label={label}
-          onBlur={setValueBack}
+          onBlur={handleInputBlur}
           onFocus={() => setIsOpen(true)}
           value={fieldValue}
           onChange={(e) => handleInput(e.target.value)}
@@ -169,6 +195,16 @@ export function Autocomplete({
       open={isOpen}
       onStateChange={handleStateChange}
     >
+      {stickyHeader ? (
+        <div
+          className="m-autocomplete__sticky-header"
+          ref={stickyHeaderRef}
+          onMouseDown={(e) => e.preventDefault()}
+          onBlur={handleStickyHeaderBlur}
+        >
+          {stickyHeader}
+        </div>
+      ) : null}
       {results && results.length ? (
         <FunctionalList
           lined
@@ -181,6 +217,8 @@ export function Autocomplete({
               id={r.key || r.value}
               tabIndex={-1}
               highlighted={i === cursor}
+              iconLeft={r.iconLeft}
+              iconRight={r.iconRight}
               onMouseDown={(e) => e.preventDefault()}
               active={isValueActive(r.value)}
               name={r.value}

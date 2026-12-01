@@ -1,13 +1,16 @@
+import { ReactNode } from 'react';
+
 export interface AutocompleteProps {
   id?: string;
   label?: string;
-  items?: { value: string; label: string; subLabel?: string; key?: string }[];
+  items?: { value: string; label: string; subLabel?: string; key?: string; iconLeft?: string; iconRight?: string }[];
   name?: string;
   multiple?: boolean;
   required?: boolean;
   inputValue?: string;
   value?: string | string[];
   noResultsText?: string;
+  stickyHeader?: ReactNode;
   qa?: string;
   description?: string;
   state?: 'error' | 'success';
