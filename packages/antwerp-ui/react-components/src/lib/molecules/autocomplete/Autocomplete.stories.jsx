@@ -50,6 +50,15 @@ export default {
       description:
         'The `items` prop control the results from the dropdown in the `Autocomplete` component. These `items` are objects in the format of `{ label: "", subLabel?: "", value: "", key?: "" }`.'
     },
+    filterFunction: {
+      control: { type: 'function' },
+      table: {
+        type: { summary: 'function' },
+        defaultValue: { summary: 'case-insensitive label match' }
+      },
+      description:
+        'Function to replace the default search behaviour of the `Autocomplete` component, e.g. to implement fuzzy search. The first parameter of this function is the list of `items`, the second parameter is the current search term (an empty string when nothing is typed). It should return the items to show, in the order they should appear. The returned items should be a subset of `items`. By default, items are shown when their `label` contains the search term (case-insensitive).'
+    },
     label: {
       control: { type: 'text' },
       table: {
