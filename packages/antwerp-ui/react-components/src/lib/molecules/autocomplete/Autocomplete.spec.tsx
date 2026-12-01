@@ -197,4 +197,102 @@ describe('Autocomplete', () => {
     );
     expect(baseElement.getElementsByClassName('has-spinner').length).toBeTruthy();
   });
+
+  describe('stickyHeader', () => {
+    const stickyHeader = <button type="button">Current location</button>;
+    const isFlyoutOpen = (baseElement: HTMLElement) =>
+      baseElement.getElementsByClassName('m-flyout')[0].className.includes('is-open');
+
+    it('should render the sticky header above the results', () => {
+      const { getByText } = render(<Autocomplete items={items} stickyHeader={stickyHeader} />);
+      const header = getByText('Current location').parentElement;
+      expect(header?.className).toEqual('m-autocomplete__sticky-header');
+      expect(header?.nextElementSibling?.textContent).toContain('Acadia');
+    });
+
+    it('should render the sticky header when there are no results', () => {
+      const { getByText } = render(<Autocomplete stickyHeader={stickyHeader} />);
+      expect(getByText('Current location')).toBeTruthy();
+      expect(getByText('Geen resultaten')).toBeTruthy();
+    });
+
+    it('should call the click handler of the sticky header content', () => {
+      const mockOnClick = jest.fn();
+      const { getByText } = render(
+        <Autocomplete
+          stickyHeader={
+            <button type="button" onClick={mockOnClick}>
+              Current location
+            </button>
+          }
+        />
+      );
+      fireEvent.click(getByText('Current location'));
+      expect(mockOnClick).toHaveBeenCalled();
+    });
+
+    it('should prevent the input from losing focus when pressing inside the sticky header', () => {
+      const { getByText } = render(<Autocomplete stickyHeader={stickyHeader} />);
+      expect(fireEvent.mouseDown(getByText('Current location'))).toBe(false);
+    });
+
+    it('should keep the results open when focus moves from the input to the sticky header', () => {
+      const { baseElement, getByRole, getByText } = render(<Autocomplete stickyHeader={stickyHeader} />);
+      const input = getByRole('combobox');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: getByText('Current location') });
+      expect(isFlyoutOpen(baseElement)).toBeTruthy();
+    });
+
+    it('should close the results when focus leaves the sticky header', () => {
+      const { baseElement, getByRole, getByText } = render(<Autocomplete stickyHeader={stickyHeader} />);
+      const input = getByRole('combobox');
+      const button = getByText('Current location');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: button });
+      fireEvent.blur(button, { relatedTarget: document.body });
+      expect(isFlyoutOpen(baseElement)).toBeFalsy();
+    });
+
+    it('should keep the results open when focus moves from the sticky header back to the input', () => {
+      const { baseElement, getByRole, getByText } = render(<Autocomplete stickyHeader={stickyHeader} />);
+      const input = getByRole('combobox');
+      const button = getByText('Current location');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: button });
+      fireEvent.blur(button, { relatedTarget: input });
+      expect(isFlyoutOpen(baseElement)).toBeTruthy();
+    });
+
+    it('should close the results when focus moves into the results without a sticky header', () => {
+      const { baseElement, getByRole } = render(<Autocomplete items={items} />);
+      const input = getByRole('combobox');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: baseElement.getElementsByClassName('m-flyout__content')[0] });
+      expect(isFlyoutOpen(baseElement)).toBeFalsy();
+    });
+
+    it('should scroll the highlighted item out from under the sticky header', () => {
+      const { getByRole, getByText } = render(<Autocomplete items={items} stickyHeader={stickyHeader} />);
+      const header = getByText('Current location').parentElement as HTMLDivElement;
+      const scrollContainer = header.parentElement as HTMLDivElement;
+      Object.defineProperty(scrollContainer, 'scrollTop', { value: 100, writable: true });
+      header.getBoundingClientRect = () => ({ bottom: 50 } as DOMRect);
+      const input = getByRole('combobox');
+      fireEvent.focus(input);
+      fireEvent.keyDown(input, { key: 'ArrowUp' });
+      expect(scrollContainer.scrollTop).toEqual(50);
+    });
+
+    it('should not scroll when the highlighted item is visible below the sticky header', () => {
+      const { getByRole, getByText } = render(<Autocomplete items={items} stickyHeader={stickyHeader} />);
+      const header = getByText('Current location').parentElement as HTMLDivElement;
+      const scrollContainer = header.parentElement as HTMLDivElement;
+      Object.defineProperty(scrollContainer, 'scrollTop', { value: 100, writable: true });
+      const input = getByRole('combobox');
+      fireEvent.focus(input);
+      fireEvent.keyDown(input, { key: 'ArrowDown' });
+      expect(scrollContainer.scrollTop).toEqual(100);
+    });
+  });
 });

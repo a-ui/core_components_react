@@ -1,3 +1,5 @@
+import { ReactNode } from 'react';
+
 export interface AutocompleteProps {
   id?: string;
   label?: string;
@@ -8,6 +10,7 @@ export interface AutocompleteProps {
   inputValue?: string;
   value?: string | string[];
   noResultsText?: string;
+  stickyHeader?: ReactNode;
   qa?: string;
   description?: string;
   state?: 'error' | 'success';
