@@ -56,6 +56,49 @@ describe('Autocomplete', () => {
     expect(queryAllByText('Canyonlands')).toEqual([]);
   });
 
+  it('should call filterItems with the items and an empty search term when nothing is typed', () => {
+    const mockFilterItems = jest.fn((filterableItems: typeof items) => filterableItems);
+    render(<Autocomplete items={items} filterItems={mockFilterItems} />);
+    expect(mockFilterItems).toHaveBeenCalledWith(items, '');
+  });
+
+  it('should call filterItems with the typed search term', () => {
+    const mockFilterItems = jest.fn((filterableItems: typeof items) => filterableItems);
+    const { getByRole } = render(<Autocomplete items={items} filterItems={mockFilterItems} />);
+    fireEvent.change(getByRole('combobox'), { target: { value: 'cnl' } });
+    expect(mockFilterItems).toHaveBeenCalledWith(items, 'cnl');
+  });
+
+  it('should only render the items returned by filterItems', () => {
+    const { getByRole, getByText, queryByText } = render(<Autocomplete items={items} filterItems={() => [items[3]]} />);
+    fireEvent.change(getByRole('combobox'), { target: { value: 'cnl' } });
+    expect(getByText('Canyonlands')).toBeTruthy();
+    expect(queryByText('Acadia')).toBeNull();
+  });
+
+  it('should render the no results text when filterItems returns no items', () => {
+    const { getByRole, getByText } = render(<Autocomplete items={items} filterItems={() => []} />);
+    fireEvent.change(getByRole('combobox'), { target: { value: 'Acadia' } });
+    expect(getByText('Geen resultaten')).toBeTruthy();
+  });
+
+  it('should keep the order returned by filterItems for keyboard selection', () => {
+    const mockOnChange = jest.fn();
+    const { getByRole } = render(
+      <Autocomplete
+        name="custom-filter"
+        items={items}
+        filterItems={(filterableItems) => [...filterableItems].reverse()}
+        onChange={mockOnChange}
+      />
+    );
+    const input = getByRole('combobox');
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(mockOnChange).toHaveBeenCalledWith('4', 'custom-filter');
+  });
+
   it('should call onChange when an item is clicked', async () => {
     const mockOnChange = jest.fn();
     const { getByRole, getByText } = render(<Autocomplete name="name" onChange={mockOnChange} items={items} />);

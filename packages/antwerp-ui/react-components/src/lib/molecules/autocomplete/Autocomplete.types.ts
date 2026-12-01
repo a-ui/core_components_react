@@ -1,7 +1,15 @@
+export interface AutocompleteItem {
+  value: string;
+  label: string;
+  subLabel?: string;
+  key?: string;
+}
+
 export interface AutocompleteProps {
   id?: string;
   label?: string;
-  items?: { value: string; label: string; subLabel?: string; key?: string }[];
+  items?: AutocompleteItem[];
+  filterItems?: (items: AutocompleteItem[], searchTerm: string) => AutocompleteItem[];
   name?: string;
   multiple?: boolean;
   required?: boolean;
