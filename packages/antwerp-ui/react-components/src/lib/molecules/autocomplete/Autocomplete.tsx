@@ -15,7 +15,7 @@ export function Autocomplete({
   id = 'aui-autocomplete',
   label,
   items,
-  filterItems = filterItemsByLabel,
+  filterFunction = filterItemsByLabel,
   name,
   multiple,
   required,
@@ -38,7 +38,7 @@ export function Autocomplete({
 
   const fieldValue = inputValue || inputValue === '' ? inputValue : input;
   const selectedValue = value || value === '' ? value : selected;
-  const results = useMemo(() => filterItems(items || [], fieldValue || ''), [fieldValue, filterItems, items]);
+  const results = useMemo(() => filterFunction(items || [], fieldValue || ''), [fieldValue, filterFunction, items]);
 
   const flyoutRef = React.useRef(null);
 

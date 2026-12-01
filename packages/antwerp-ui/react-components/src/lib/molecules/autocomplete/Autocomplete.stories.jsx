@@ -50,7 +50,7 @@ export default {
       description:
         'The `items` prop control the results from the dropdown in the `Autocomplete` component. These `items` are objects in the format of `{ label: "", subLabel?: "", value: "", key?: "" }`.'
     },
-    filterItems: {
+    filterFunction: {
       control: { type: 'function' },
       table: {
         type: { summary: 'function' },

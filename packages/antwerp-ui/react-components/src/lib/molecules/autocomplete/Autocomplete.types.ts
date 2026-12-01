@@ -9,7 +9,7 @@ export interface AutocompleteProps {
   id?: string;
   label?: string;
   items?: AutocompleteItem[];
-  filterItems?: (items: AutocompleteItem[], searchTerm: string) => AutocompleteItem[];
+  filterFunction?: (items: AutocompleteItem[], searchTerm: string) => AutocompleteItem[];
   name?: string;
   multiple?: boolean;
   required?: boolean;
