@@ -124,8 +124,9 @@ describe('UI Components - Atoms - Table', () => {
       />
     );
     expect(screen.getAllByText('Actions').length).toEqual(1);
-    expect(screen.getAllByText('Buy')[0].toString()).toContain('HTMLButtonElement');
-    fireEvent.click(screen.getAllByText('Buy')[0]);
+    const buyButton = screen.getAllByRole('button', { name: 'Buy' })[0];
+    expect(buyButton.toString()).toContain('HTMLButtonElement');
+    fireEvent.click(buyButton);
     expect(mockOnClick).toHaveBeenCalledTimes(1);
   });
 

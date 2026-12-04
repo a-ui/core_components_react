@@ -61,7 +61,7 @@ export function Button({
   const content = (
     <>
       {renderAddOn(addOn, size)}
-      {classObject['has-icon'] ? null : children}
+      {classObject['has-icon'] ? null : <span>{children}</span>}
     </>
   );
 
