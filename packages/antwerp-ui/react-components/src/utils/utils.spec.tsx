@@ -1,8 +1,9 @@
 import { classNames, isScrollAtTheEnd } from './dom.utils';
 import { renderHTMLLink } from './render.utils';
 import { getPosition, getSteps, getValueFromPosition, pagesArray } from './math.utils';
-import { invalidIcon } from './file.utils';
+import { iconExists, invalidIcon } from './file.utils';
 import jest from 'jest-mock';
+import { ICONS_SVG_HTML_ID } from '../constants/settings';
 import { formatIfValid, isBetween } from './time.utils';
 
 describe('Utils - DOM Utils', () => {
@@ -172,6 +173,22 @@ describe('Utils - File Utils', () => {
       const icon = new (MockSVGGraphicsElement as any)();
       expect(invalidIcon(icon)).toEqual(true);
     });
+  });
+});
+
+describe('- iconExists', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('returns false if the icon sprite is not loaded', () => {
+    expect(iconExists('alarm-bell')).toEqual(false);
+  });
+
+  it('returns true only for icons that are in the loaded sprite', () => {
+    document.body.innerHTML = `<div id="${ICONS_SVG_HTML_ID}"><svg><symbol id="ai-alarm-bell"></symbol></svg></div>`;
+    expect(iconExists('alarm-bell')).toEqual(true);
+    expect(iconExists('does-not-exist')).toEqual(false);
   });
 });
 

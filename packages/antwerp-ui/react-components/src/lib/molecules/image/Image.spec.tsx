@@ -21,6 +21,16 @@ describe('Image', () => {
     expect(img).toHaveAttribute('src', src);
   });
 
+  it('renders the image with a custom renderImgFunction', () => {
+    const renderImgFunction = jest.fn((imgSrc: string, imgAlt: string) => (
+      <picture data-testid="custom-img" data-src={imgSrc} data-alt={imgAlt} />
+    ));
+    render(<Image {...defaultProps} renderImgFunction={renderImgFunction} />);
+    expect(renderImgFunction).toHaveBeenCalledWith(src, alt);
+    expect(screen.getByTestId('custom-img')).toBeInTheDocument();
+    expect(screen.queryByAltText(alt)).not.toBeInTheDocument();
+  });
+
   it('renders the image without class', () => {
     const { baseElement } = render(<Image {...defaultProps} noClass />);
     expect(baseElement).not.toHaveClass('m-image');

@@ -225,5 +225,28 @@ describe('UI Components - Molecules - Calendar - YearsView', () => {
         expect(button).toHaveClass('is-hovered');
       });
     });
+
+    it('removes the hoverStyle when the mouse leaves a date', () => {
+      const hoverStart = new Date(2026, 3, 9);
+
+      render(
+        <DaysView
+          activeMonth={3}
+          activeYear={2026}
+          onChange={vi.fn()}
+          value={new Date(2026, 3, 9)}
+          hoverStart={hoverStart.toISOString()}
+        />
+      );
+
+      const dayButtons = screen.getAllByRole('button');
+      const hoveredButton = dayButtons.find((btn) => btn.textContent === '15') as HTMLElement;
+
+      fireEvent.mouseEnter(hoveredButton);
+      expect(dayButtons.find((btn) => btn.textContent === '12')).toHaveClass('is-hovered');
+
+      fireEvent.mouseLeave(hoveredButton);
+      dayButtons.forEach((btn) => expect(btn).not.toHaveClass('is-hovered'));
+    });
   });
 });

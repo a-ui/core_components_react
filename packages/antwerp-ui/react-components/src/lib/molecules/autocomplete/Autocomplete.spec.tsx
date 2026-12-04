@@ -78,6 +78,14 @@ describe('Autocomplete', () => {
     expect(input.getAttribute('value')).toEqual('Acadia');
   });
 
+  it('should highlight the last item when pressing ArrowUp without a highlighted item', () => {
+    const { getByRole, getByText } = render(<Autocomplete name="keyboard-test" items={items} />);
+    const input = getByRole('combobox');
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: 'ArrowUp', code: 38 });
+    expect(getByText('Canyonlands').parentElement?.className).toContain('is-highlighted');
+  });
+
   it('should be able to use keyboard controls with Autocomplete', () => {
     const mockOnChange = jest.fn();
     const { baseElement, getByRole, getByText } = render(

@@ -3,8 +3,24 @@ import { fireEvent, render, waitFor, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Datepicker } from './Datepicker';
 import { vi } from 'vitest';
+import { __resetIconCache } from '../../base/icon/Icon';
 
 describe('UI Components - Molecules - Datepicker', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    // The Icon component fetches an SVG sprite on mount and renders nothing when that fails.
+    // Mock it so the tests do not depend on network access to the CDN.
+    __resetIconCache();
+    global.fetch = vi.fn(() =>
+      Promise.resolve({ ok: true, statusText: 'OK', text: () => Promise.resolve('<svg></svg>') })
+    ) as unknown as typeof fetch;
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
   it('should render successfully', () => {
     const { baseElement } = render(<Datepicker />);
     expect(baseElement).toBeTruthy();
@@ -231,6 +247,39 @@ describe('UI Components - Molecules - Datepicker', () => {
 
     fireEvent.click(button);
     expect(baseElement.querySelector('.is-open')).toBeFalsy();
+  });
+
+  it('should call onEscKey and close the calendar when pressing Escape inside the calendar', () => {
+    const mockOnEscKey = jest.fn();
+    const { baseElement, getByRole } = render(<Datepicker onEscKey={mockOnEscKey} />);
+    fireEvent.click(getByRole('button'));
+    expect(baseElement.querySelector('.is-open')).toBeTruthy();
+
+    fireEvent.keyDown(baseElement.querySelector('.m-datepicker button') as HTMLElement, { code: 'Escape' });
+    expect(mockOnEscKey).toHaveBeenCalledTimes(1);
+    expect(baseElement.querySelector('.is-open')).toBeFalsy();
+  });
+
+  it('should call onIconClick instead of toggling the calendar when pressing Enter on the icon', () => {
+    const mockOnIconClick = jest.fn();
+    const { baseElement, getByRole } = render(<Datepicker onIconClick={mockOnIconClick} />);
+    fireEvent.keyDown(getByRole('button'), { code: 'Enter' });
+    expect(mockOnIconClick).toHaveBeenCalledWith(true);
+    expect(baseElement.querySelector('.is-open')).toBeFalsy();
+  });
+
+  it('focuses the calendar navigation when there is no selected or available current date', () => {
+    vi.useFakeTimers();
+    try {
+      render(<Datepicker calendarProps={{ unavailable: [new Date().toISOString()] }} />);
+      fireEvent.click(screen.getByRole('button'));
+      vi.advanceTimersByTime(50);
+
+      expect(document.querySelector('.is-selected')).toBeNull();
+      expect(document.querySelector('.m-datepicker__nav-title')).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('focuses selected date when calendar opens', async () => {

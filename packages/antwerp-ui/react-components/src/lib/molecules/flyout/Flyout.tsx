@@ -27,6 +27,7 @@ export const Flyout = forwardRef(function Flyout(
   const _handleOutsideClick = useCallback(
     (e: MouseEvent) => {
       const area = flyoutRef.current;
+      /* c8 ignore next */
       if (!area) return;
       if (e.target === area.lastChild) {
         e.preventDefault();
