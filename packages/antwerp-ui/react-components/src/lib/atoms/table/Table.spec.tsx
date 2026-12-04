@@ -157,6 +157,32 @@ describe('UI Components - Atoms - Table', () => {
     expect(mockOnSelectAll).toHaveBeenCalled();
   });
 
+  it('should not select a row when clicking a link (or an element inside a link) in that row', () => {
+    const mockOnSelect = jest.fn();
+    const columns: TableColumnSchema[] = [
+      {
+        label: 'Snack',
+        value: 'snack',
+        transformFunction: (value) => (
+          <a href="/snack" data-testid="snack-link">
+            <span>
+              <b data-testid="snack-nested">{value}</b>
+            </span>
+          </a>
+        )
+      },
+      { label: 'Description', value: 'description' }
+    ];
+    render(<Table columns={columns} rows={ROWS_EXAMPLE} selectable onSelect={mockOnSelect} />);
+
+    fireEvent.click(screen.getAllByTestId('snack-link')[0]);
+    fireEvent.click(screen.getAllByTestId('snack-nested')[0]);
+    expect(mockOnSelect).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Tasty, frozen treat for a hot day'));
+    expect(mockOnSelect).toHaveBeenCalledWith('0');
+  });
+
   it('should call onSortClick', () => {
     const mockOnClick = jest.fn();
     render(<Table onSortClick={mockOnClick} columns={COLUMNS_EXAMPLE} rows={ROWS_EXAMPLE} selectable />);

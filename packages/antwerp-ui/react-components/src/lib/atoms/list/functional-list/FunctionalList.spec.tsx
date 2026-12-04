@@ -103,6 +103,28 @@ describe('UI Components - Atoms - FunctionalList', () => {
     expect(container.querySelector('.a-list')).not.toBeInTheDocument();
   });
 
+  it('should render an anchor when the link has an empty href', () => {
+    const { container } = render(
+      <FunctionalList type="avatar">
+        <ListItemAvatar id="item-1" link={{ href: '' }} />
+      </FunctionalList>
+    );
+    const item = container.querySelector('.a-avatar-list__item-container') as HTMLElement;
+    expect(item.tagName).toBe('A');
+    expect(item.getAttribute('href')).toBe('');
+  });
+
+  it('should render a span when the link has no href', () => {
+    const { container } = render(
+      <FunctionalList type="avatar">
+        <ListItemAvatar id="item-1" link={{ target: '_blank' }} />
+      </FunctionalList>
+    );
+    const item = container.querySelector('.a-avatar-list__item-container') as HTMLElement;
+    expect(item.tagName).toBe('SPAN');
+    expect(item.hasAttribute('href')).toBe(false);
+  });
+
   it('should render the user fields in an Avatar list', () => {
     const { getByText } = render(
       <FunctionalList type="avatar">
