@@ -75,6 +75,14 @@ export default {
       },
       description: 'The text when no item match the provided search term.'
     },
+    stickyHeader: {
+      control: { type: false },
+      table: {
+        type: { summary: 'ReactNode' }
+      },
+      description:
+        'React Node(s) shown at the top of the results list of the `Autocomplete` component. This content stays visible while scrolling through the results and is also shown when there are no results, e.g. a "current location" button in an address picker. Clicking inside it keeps the dropdown open, and keyboard users can reach it by tabbing from the input field.'
+    },
     multiple: {
       control: { type: 'boolean' },
       table: {

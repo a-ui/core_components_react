@@ -10,3 +10,11 @@
 .sub-label {
   display: block;
 }
+
+.m-autocomplete__sticky-header {
+  background-color: var(--flyout-bg-color);
+  padding: var(--SPACER-XS) var(--SPACER-S);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
