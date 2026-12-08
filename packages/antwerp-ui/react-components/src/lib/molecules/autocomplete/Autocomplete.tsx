@@ -1,15 +1,21 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TextField } from '../../atoms/input';
 import { FunctionalList, ListItem } from '../../atoms/list';
 import { Flyout } from '../flyout';
-import { AutocompleteProps } from './Autocomplete.types';
+import { AutocompleteItem, AutocompleteProps } from './Autocomplete.types';
 import './Autocomplete.css';
+
+const filterItemsByLabel = (items: AutocompleteItem[], searchTerm: string): AutocompleteItem[] => {
+  if (!searchTerm) return items;
+  return items.filter((item) => item.label?.toLowerCase().includes(searchTerm.toLowerCase()));
+};
 
 export function Autocomplete({
   id = 'aui-autocomplete',
   label,
   items,
+  filterFunction = filterItemsByLabel,
   name,
   multiple,
   required,
@@ -25,7 +31,6 @@ export function Autocomplete({
   disabled = false
 }: AutocompleteProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [results, setResults] = useState(items);
   const [input, setInput] = useState(inputValue || '');
   const [selected, setSelected] = useState<string>((!multiple && (value as string)) || '');
   const [cursor, setCursor] = useState(-1);
@@ -33,6 +38,7 @@ export function Autocomplete({
 
   const fieldValue = inputValue || inputValue === '' ? inputValue : input;
   const selectedValue = value || value === '' ? value : selected;
+  const results = useMemo(() => filterFunction(items || [], fieldValue || ''), [fieldValue, filterFunction, items]);
 
   const flyoutRef = React.useRef(null);
 
@@ -53,12 +59,6 @@ export function Autocomplete({
       setSelectedMultiple(value as string[]);
     }
   }, [value]);
-
-  useEffect(() => {
-    setResults(
-      (items || []).filter((i) => (fieldValue ? i.label?.toLowerCase().includes(fieldValue.toLowerCase()) : true))
-    );
-  }, [fieldValue, items]);
 
   useEffect(() => {
     if (flyoutRef.current && results?.length) {

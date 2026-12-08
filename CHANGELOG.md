@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Changed `aria-haspopup` from `"true"` to `"listbox"` to correctly describe the popup type
   - Fixed a `SyntaxError` in the `Autocomplete` component when the "no results" item was focused, caused by an invalid `querySelector`.
 
+### Added
+
+- Added `filterItems` property to the `Autocomplete` component to provide a custom search function (e.g. fuzzy search)
+
 ## 7.13.0-beta.0
 
 ### Fixed
