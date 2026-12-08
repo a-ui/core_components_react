@@ -5,6 +5,8 @@ export interface AutocompleteItem {
   label: string;
   subLabel?: string;
   key?: string;
+  iconLeft?: string;
+  iconRight?: string;
 }
 
 export interface AutocompleteProps {

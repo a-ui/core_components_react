@@ -241,6 +241,27 @@ describe('Autocomplete', () => {
     expect(baseElement.getElementsByClassName('has-spinner').length).toBeTruthy();
   });
 
+  it('should render an icon before the label of a result when iconLeft is defined', () => {
+    const { getByText } = render(
+      <Autocomplete items={[{ label: 'Acadia', value: '1', iconLeft: 'location-target' }]} />
+    );
+    const resultContent = getByText('Acadia').parentElement;
+    expect(resultContent?.firstElementChild?.className).toContain('ai-location-target');
+  });
+
+  it('should render an icon after the label of a result when iconRight is defined', () => {
+    const { getByText } = render(
+      <Autocomplete items={[{ label: 'Acadia', value: '1', iconRight: 'location-target' }]} />
+    );
+    const resultContent = getByText('Acadia').parentElement;
+    expect(resultContent?.lastElementChild?.className).toContain('ai-location-target');
+  });
+
+  it('should not render icons in results without iconLeft or iconRight', () => {
+    const { baseElement } = render(<Autocomplete items={items} />);
+    expect(baseElement.querySelectorAll('.a-list__content .ai').length).toBe(0);
+  });
+
   describe('stickyHeader', () => {
     const stickyHeader = <button type="button">Current location</button>;
     const isFlyoutOpen = (baseElement: HTMLElement) =>

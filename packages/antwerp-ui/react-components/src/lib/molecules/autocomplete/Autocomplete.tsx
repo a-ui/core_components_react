@@ -236,6 +236,8 @@ export function Autocomplete({
                 role="option"
                 tabIndex={-1}
                 highlighted={i === cursor}
+                iconLeft={r.iconLeft}
+                iconRight={r.iconRight}
                 onMouseDown={(e) => e.preventDefault()}
                 active={isValueActive(r.value)}
                 ariaSelected={isValueActive(r.value)}
