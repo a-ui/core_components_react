@@ -20,7 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added `filterItems` property to the `Autocomplete` component to provide a custom search function (e.g. fuzzy search)
+- Added `filterFunction` property to the `Autocomplete` component to provide a custom search function (e.g. fuzzy search). Defaults to a case-insensitive label match.
+- Added `stickyHeader` property to the `Autocomplete` component to render content that stays pinned at the top of the suggestion list while scrolling
+- Added `iconLeft` and `iconRight` to the `Autocomplete` items to display an icon before or after the item label
+
+### Changed
+
+- Added `ariaHaspopup` property to the `Flyout` component to override the default `aria-haspopup` value
+- Added `id`, `ariaLabel`, `ariaMultiselectable` and `role` properties to the `FunctionalList` component
+- Added `role`, `ariaSelected`, `ariaDescribedby` and `ariaDisabled` properties to the `ListItem` component
 
 ## 7.13.0-beta.0
 
