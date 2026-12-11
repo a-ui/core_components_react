@@ -16,11 +16,11 @@ export default {
   args: {
     name: 'aui-autocomplete',
     items: [
-      { label: 'Acadia', value: '1' },
-      { label: 'American Samoa', value: '2' },
-      { label: 'Arches', value: '3' },
-      { label: 'Canyonlands', value: '4' },
-      { label: 'Capitol Reef', value: '5' }
+      { label: 'Acadia', value: '1', iconLeft: 'pin', iconRight: 'rating-star' },
+      { label: 'American Samoa', value: '2', iconLeft: 'pin' },
+      { label: 'Arches', value: '3', iconLeft: 'pin' },
+      { label: 'Canyonlands', value: '4', iconLeft: 'pin', iconRight: 'rating-star' },
+      { label: 'Capitol Reef', value: '5', iconLeft: 'pin' }
     ],
     label: 'National Parks',
     noResultsText: 'Sorry, niet gevonden',
@@ -48,7 +48,16 @@ export default {
         defaultValue: { summary: '[]' }
       },
       description:
-        'The `items` prop control the results from the dropdown in the `Autocomplete` component. These `items` are objects in the format of `{ label: "", subLabel?: "", value: "", key?: "" }`.'
+        'The `items` prop control the results from the dropdown in the `Autocomplete` component. These `items` are objects in the format of `{ label: "", subLabel?: "", value: "", key?: "", iconLeft?: "", iconRight?: "" }`, where `iconLeft` and `iconRight` are icon names shown before or after the label of the result.'
+    },
+    filterFunction: {
+      control: { type: 'function' },
+      table: {
+        type: { summary: 'function' },
+        defaultValue: { summary: 'case-insensitive label match' }
+      },
+      description:
+        'Function to replace the default search behaviour of the `Autocomplete` component, e.g. to implement fuzzy search. The first parameter of this function is the list of `items`, the second parameter is the current search term (an empty string when nothing is typed). It should return the items to show, in the order they should appear. The returned items should be a subset of `items`. By default, items are shown when their `label` contains the search term (case-insensitive).'
     },
     label: {
       control: { type: 'text' },
@@ -65,6 +74,14 @@ export default {
         defaultValue: { summary: 'Geen resultaten' }
       },
       description: 'The text when no item match the provided search term.'
+    },
+    optionsHeader: {
+      control: { type: false },
+      table: {
+        type: { summary: 'ReactNode' }
+      },
+      description:
+        'React Node(s) shown at the top of the results list of the `Autocomplete` component. This content scrolls along with the results and is also shown when there are no results, e.g. a "current location" button in an address picker. Clicking inside it keeps the dropdown open, and keyboard users can reach it by tabbing from the input field.'
     },
     multiple: {
       control: { type: 'boolean' },

@@ -1,15 +1,21 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TextField } from '../../atoms/input';
 import { FunctionalList, ListItem } from '../../atoms/list';
 import { Flyout } from '../flyout';
-import { AutocompleteProps } from './Autocomplete.types';
+import { AutocompleteItem, AutocompleteProps } from './Autocomplete.types';
 import './Autocomplete.css';
+
+const filterItemsByLabel = (items: AutocompleteItem[], searchTerm: string): AutocompleteItem[] => {
+  if (!searchTerm) return items;
+  return items.filter((item) => item.label?.toLowerCase().includes(searchTerm.toLowerCase()));
+};
 
 export function Autocomplete({
   id = 'aui-autocomplete',
   label,
   items,
+  filterFunction = filterItemsByLabel,
   name,
   multiple,
   required,
@@ -18,6 +24,7 @@ export function Autocomplete({
   onInputChange,
   onChange,
   noResultsText = 'Geen resultaten',
+  optionsHeader,
   qa,
   description,
   state,
@@ -25,7 +32,6 @@ export function Autocomplete({
   disabled = false
 }: AutocompleteProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [results, setResults] = useState(items);
   const [input, setInput] = useState(inputValue || '');
   const [selected, setSelected] = useState<string>((!multiple && (value as string)) || '');
   const [cursor, setCursor] = useState(-1);
@@ -33,8 +39,19 @@ export function Autocomplete({
 
   const fieldValue = inputValue || inputValue === '' ? inputValue : input;
   const selectedValue = value || value === '' ? value : selected;
+  const results = useMemo(() => filterFunction(items || [], fieldValue || ''), [fieldValue, filterFunction, items]);
 
   const flyoutRef = React.useRef(null);
+  const optionsHeaderRef = React.useRef<HTMLDivElement>(null);
+
+  const listboxId = `${id}-listbox`;
+  const getOptionId = (val: string) => `${id}-option-${val}`;
+  const getSubLabelId = (val: string) => `${id}-sublabel-${val}`
+  const activeDescendant =
+    isOpen && cursor >= 0 && results?.[cursor]
+      ? getOptionId(results[cursor].value)
+      : undefined;
+
 
   useEffect(() => {
     if (value && !multiple) {
@@ -46,18 +63,17 @@ export function Autocomplete({
   }, [value]);
 
   useEffect(() => {
-    setResults(
-      (items || []).filter((i) => (fieldValue ? i.label?.toLowerCase().includes(fieldValue.toLowerCase()) : true))
-    );
-  }, [fieldValue, items]);
-
-  useEffect(() => {
-    if (flyoutRef.current) {
+    if (flyoutRef.current && results?.length) {
       const current = flyoutRef.current as HTMLDivElement;
       const highlighted = current.querySelector(`.a-list__item:nth-child(${cursor + 1})`);
       highlighted?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
   }, [cursor]);
+
+  const isInsideFlyout = (element: EventTarget | null) => {
+    const flyout = flyoutRef.current as HTMLDivElement | null;
+    return !!flyout?.contains(element as Node);
+  };
 
   const handleStateChange = (state: boolean) => {
     setIsOpen(state);
@@ -106,6 +122,16 @@ export function Autocomplete({
     closeFlyout();
   };
 
+  const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    if (optionsHeader && isInsideFlyout(e.relatedTarget)) return;
+    setValueBack();
+  };
+
+  const handleOptionsHeaderBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (isInsideFlyout(e.relatedTarget)) return;
+    setValueBack();
+  };
+
   const onEnter = () => {
     const highlighted = results && results[cursor];
     if (highlighted) {
@@ -142,21 +168,23 @@ export function Autocomplete({
       scrollable
       hasPadding={false}
       qa={qa}
+      ariaHaspopup="listbox"
       className="m-autocomplete"
       trigger={
         <TextField
           id={id}
           name={name}
           label={label}
-          onBlur={setValueBack}
+          onBlur={handleInputBlur}
           onFocus={() => setIsOpen(true)}
           value={fieldValue}
           onChange={(e) => handleInput(e.target.value)}
           role="combobox"
           autoComplete="off"
           aria-autocomplete="list"
-          aria-haspopup="true"
           aria-expanded={isOpen}
+          aria-controls={listboxId}
+          aria-activedescendant={activeDescendant}
           onKeyDown={handleKeyDown}
           description={description}
           required={required}
@@ -169,28 +197,55 @@ export function Autocomplete({
       open={isOpen}
       onStateChange={handleStateChange}
     >
+      {optionsHeader ? (
+        <div
+          className="m-autocomplete__options-header"
+          ref={optionsHeaderRef}
+          onMouseDown={(e) => e.preventDefault()}
+          onBlur={handleOptionsHeaderBlur}
+        >
+          {optionsHeader}
+        </div>
+      ) : null}
       {results && results.length ? (
         <FunctionalList
+          id={listboxId}
+          role="listbox"
+          ariaLabel={label}
+          ariaMultiselectable={multiple ? true : undefined}
           lined
           onItemClick={(v) => {
             multiple ? selectMultiple(v) : selectValue(v);
           }}
         >
-          {results.map((r, i) => (
-            <ListItem
-              id={r.key || r.value}
-              tabIndex={-1}
-              highlighted={i === cursor}
-              onMouseDown={(e) => e.preventDefault()}
-              active={isValueActive(r.value)}
-              name={r.value}
-              link={{ href: '' }}
-              key={r.key || r.value}
-            >
-              {r.label}
-              {r.subLabel ? <p className="small">{r.subLabel}</p> : null}
-            </ListItem>
-          ))}
+          {results.map((r, i) => {
+            const subLabelId = r.subLabel ? getSubLabelId(r.key || r.value) : undefined;
+
+            return (
+              <ListItem
+                id={getOptionId(r.value)}
+                role="option"
+                tabIndex={-1}
+                highlighted={i === cursor}
+                iconLeft={r.iconLeft}
+                iconRight={r.iconRight}
+                onMouseDown={(e) => e.preventDefault()}
+                active={isValueActive(r.value)}
+                ariaSelected={isValueActive(r.value)}
+                ariaDescribedby={subLabelId}
+                name={r.value}
+                link={{ href: '' }}
+                key={r.key || r.value}
+              >
+                {r.label}
+                {r.subLabel ? (
+                  <span id={subLabelId} className="small sub-label" aria-hidden="false">
+                    {r.subLabel}
+                  </span>
+                ) : null}
+              </ListItem>
+            );
+          })}
         </FunctionalList>
       ) : (
         <FunctionalList lined>
