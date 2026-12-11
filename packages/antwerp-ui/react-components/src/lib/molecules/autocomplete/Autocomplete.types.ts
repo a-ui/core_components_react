@@ -20,7 +20,7 @@ export interface AutocompleteProps {
   inputValue?: string;
   value?: string | string[];
   noResultsText?: string;
-  stickyHeader?: ReactNode;
+  optionsHeader?: ReactNode;
   qa?: string;
   description?: string;
   state?: 'error' | 'success';

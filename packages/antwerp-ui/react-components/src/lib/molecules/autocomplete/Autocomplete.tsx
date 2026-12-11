@@ -24,7 +24,7 @@ export function Autocomplete({
   onInputChange,
   onChange,
   noResultsText = 'Geen resultaten',
-  stickyHeader,
+  optionsHeader,
   qa,
   description,
   state,
@@ -42,7 +42,7 @@ export function Autocomplete({
   const results = useMemo(() => filterFunction(items || [], fieldValue || ''), [fieldValue, filterFunction, items]);
 
   const flyoutRef = React.useRef(null);
-  const stickyHeaderRef = React.useRef<HTMLDivElement>(null);
+  const optionsHeaderRef = React.useRef<HTMLDivElement>(null);
 
   const listboxId = `${id}-listbox`;
   const getOptionId = (val: string) => `${id}-option-${val}`;
@@ -67,17 +67,8 @@ export function Autocomplete({
       const current = flyoutRef.current as HTMLDivElement;
       const highlighted = current.querySelector(`.a-list__item:nth-child(${cursor + 1})`);
       highlighted?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      highlighted && scrollBelowStickyHeader(highlighted);
     }
   }, [cursor]);
-
-  const scrollBelowStickyHeader = (element: Element) => {
-    const header = stickyHeaderRef.current;
-    const scrollContainer = header?.parentElement;
-    if (!header || !scrollContainer) return;
-    const hiddenHeight = header.getBoundingClientRect().bottom - element.getBoundingClientRect().top;
-    if (hiddenHeight > 0) scrollContainer.scrollTop -= hiddenHeight;
-  };
 
   const isInsideFlyout = (element: EventTarget | null) => {
     const flyout = flyoutRef.current as HTMLDivElement | null;
@@ -132,11 +123,11 @@ export function Autocomplete({
   };
 
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    if (stickyHeader && isInsideFlyout(e.relatedTarget)) return;
+    if (optionsHeader && isInsideFlyout(e.relatedTarget)) return;
     setValueBack();
   };
 
-  const handleStickyHeaderBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+  const handleOptionsHeaderBlur = (e: React.FocusEvent<HTMLDivElement>) => {
     if (isInsideFlyout(e.relatedTarget)) return;
     setValueBack();
   };
@@ -206,14 +197,14 @@ export function Autocomplete({
       open={isOpen}
       onStateChange={handleStateChange}
     >
-      {stickyHeader ? (
+      {optionsHeader ? (
         <div
-          className="m-autocomplete__sticky-header"
-          ref={stickyHeaderRef}
+          className="m-autocomplete__options-header"
+          ref={optionsHeaderRef}
           onMouseDown={(e) => e.preventDefault()}
-          onBlur={handleStickyHeaderBlur}
+          onBlur={handleOptionsHeaderBlur}
         >
-          {stickyHeader}
+          {optionsHeader}
         </div>
       ) : null}
       {results && results.length ? (

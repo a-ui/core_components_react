@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added `filterFunction` property to the `Autocomplete` component to provide a custom search function (e.g. fuzzy search). Defaults to a case-insensitive label match.
-- Added `stickyHeader` property to the `Autocomplete` component to render content that stays pinned at the top of the suggestion list while scrolling
+- Added `optionsHeader` property to the `Autocomplete` component to render content at the top of the suggestion list, above the results
 - Added `iconLeft` and `iconRight` to the `Autocomplete` items to display an icon before or after the item label
 
 ### Changed
