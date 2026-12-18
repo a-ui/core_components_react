@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- Fixed multiple WCAG 2.1 AA accessibility issues in the `Autocomplete` component:
+  - Added missing `aria-controls` and `aria-activedescendant` attributes to correctly implement the ARIA combobox pattern
+  - Added `role="listbox"` to the suggestion list and `role="option"` to each suggestion item
+  - Added `aria-selected` to suggestion items to communicate selection state to screen readers
+  - Added `aria-describedby` to associate `subLabel` text with its parent option
+  - Fixed invalid HTML caused by `<p>` elements nested inside `<span>` elements in suggestion items
+  - Changed `aria-haspopup` from `"true"` to `"listbox"` to correctly describe the popup type
+  - Fixed a `SyntaxError` in the `Autocomplete` component when the "no results" item was focused, caused by an invalid `querySelector`.
+
+### Added
+
+- Added `filterFunction` property to the `Autocomplete` component to provide a custom search function (e.g. fuzzy search). Defaults to a case-insensitive label match.
+- Added `optionsHeader` property to the `Autocomplete` component to render content at the top of the suggestion list, above the results
+- Added `iconLeft` and `iconRight` to the `Autocomplete` items to display an icon before or after the item label
+- Added `ariaHaspopup` property to the `Flyout` component to override the default `aria-haspopup` value
+- Added `id`, `ariaLabel`, `ariaMultiselectable` and `role` properties to the `FunctionalList` component
+- Added `role`, `ariaSelected`, `ariaDescribedby` and `ariaDisabled` properties to the `ListItem` component
+
 ## 7.13.0-beta.0
 
 ### Fixed
@@ -15,7 +37,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `onItemClick` being called twice in the `NavigationList` component
 - Fixed the `tabIndex` attribute not being set on the `ul` element in the `NavigationList` component
 - Fixed the `Autocomplete` component not showing results when the input is focused
-
 
 ## 7.12.0 - 2026-03-13
 

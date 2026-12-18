@@ -6,3 +6,12 @@
 .m-autocomplete.m-flyout {
   width: 100%;
 }
+
+.sub-label {
+  display: block;
+}
+
+.m-autocomplete__options-header {
+  background-color: var(--flyout-bg-color);
+  padding: var(--SPACER-XS) var(--SPACER-S);
+}

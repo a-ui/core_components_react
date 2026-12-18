@@ -56,6 +56,49 @@ describe('Autocomplete', () => {
     expect(queryAllByText('Canyonlands')).toEqual([]);
   });
 
+  it('should call filterFunction with the items and an empty search term when nothing is typed', () => {
+    const mockFilterFunction = jest.fn((filterableItems: typeof items) => filterableItems);
+    render(<Autocomplete items={items} filterFunction={mockFilterFunction} />);
+    expect(mockFilterFunction).toHaveBeenCalledWith(items, '');
+  });
+
+  it('should call filterFunction with the typed search term', () => {
+    const mockFilterFunction = jest.fn((filterableItems: typeof items) => filterableItems);
+    const { getByRole } = render(<Autocomplete items={items} filterFunction={mockFilterFunction} />);
+    fireEvent.change(getByRole('combobox'), { target: { value: 'cnl' } });
+    expect(mockFilterFunction).toHaveBeenCalledWith(items, 'cnl');
+  });
+
+  it('should only render the items returned by filterFunction', () => {
+    const { getByRole, getByText, queryByText } = render(<Autocomplete items={items} filterFunction={() => [items[3]]} />);
+    fireEvent.change(getByRole('combobox'), { target: { value: 'cnl' } });
+    expect(getByText('Canyonlands')).toBeTruthy();
+    expect(queryByText('Acadia')).toBeNull();
+  });
+
+  it('should render the no results text when filterFunction returns no items', () => {
+    const { getByRole, getByText } = render(<Autocomplete items={items} filterFunction={() => []} />);
+    fireEvent.change(getByRole('combobox'), { target: { value: 'Acadia' } });
+    expect(getByText('Geen resultaten')).toBeTruthy();
+  });
+
+  it('should keep the order returned by filterFunction for keyboard selection', () => {
+    const mockOnChange = jest.fn();
+    const { getByRole } = render(
+      <Autocomplete
+        name="custom-filter"
+        items={items}
+        filterFunction={(filterableItems) => [...filterableItems].reverse()}
+        onChange={mockOnChange}
+      />
+    );
+    const input = getByRole('combobox');
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(mockOnChange).toHaveBeenCalledWith('4', 'custom-filter');
+  });
+
   it('should call onChange when an item is clicked', async () => {
     const mockOnChange = jest.fn();
     const { getByRole, getByText } = render(<Autocomplete name="name" onChange={mockOnChange} items={items} />);
@@ -196,5 +239,102 @@ describe('Autocomplete', () => {
       />
     );
     expect(baseElement.getElementsByClassName('has-spinner').length).toBeTruthy();
+  });
+
+  it('should render an icon before the label of a result when iconLeft is defined', () => {
+    const { getByText } = render(
+      <Autocomplete items={[{ label: 'Acadia', value: '1', iconLeft: 'location-target' }]} />
+    );
+    const resultContent = getByText('Acadia').parentElement;
+    expect(resultContent?.firstElementChild?.className).toContain('ai-location-target');
+  });
+
+  it('should render an icon after the label of a result when iconRight is defined', () => {
+    const { getByText } = render(
+      <Autocomplete items={[{ label: 'Acadia', value: '1', iconRight: 'location-target' }]} />
+    );
+    const resultContent = getByText('Acadia').parentElement;
+    expect(resultContent?.lastElementChild?.className).toContain('ai-location-target');
+  });
+
+  it('should not render icons in results without iconLeft or iconRight', () => {
+    const { baseElement } = render(<Autocomplete items={items} />);
+    expect(baseElement.querySelectorAll('.a-list__content .ai').length).toBe(0);
+  });
+
+  describe('optionsHeader', () => {
+    const optionsHeader = <button type="button">Current location</button>;
+    const isFlyoutOpen = (baseElement: HTMLElement) =>
+      baseElement.getElementsByClassName('m-flyout')[0].className.includes('is-open');
+
+    it('should render the options header above the results', () => {
+      const { getByText } = render(<Autocomplete items={items} optionsHeader={optionsHeader} />);
+      const header = getByText('Current location').parentElement;
+      expect(header?.className).toEqual('m-autocomplete__options-header');
+      expect(header?.nextElementSibling?.textContent).toContain('Acadia');
+    });
+
+    it('should render the options header when there are no results', () => {
+      const { getByText } = render(<Autocomplete optionsHeader={optionsHeader} />);
+      expect(getByText('Current location')).toBeTruthy();
+      expect(getByText('Geen resultaten')).toBeTruthy();
+    });
+
+    it('should call the click handler of the options header content', () => {
+      const mockOnClick = jest.fn();
+      const { getByText } = render(
+        <Autocomplete
+          optionsHeader={
+            <button type="button" onClick={mockOnClick}>
+              Current location
+            </button>
+          }
+        />
+      );
+      fireEvent.click(getByText('Current location'));
+      expect(mockOnClick).toHaveBeenCalled();
+    });
+
+    it('should prevent the input from losing focus when pressing inside the options header', () => {
+      const { getByText } = render(<Autocomplete optionsHeader={optionsHeader} />);
+      expect(fireEvent.mouseDown(getByText('Current location'))).toBe(false);
+    });
+
+    it('should keep the results open when focus moves from the input to the options header', () => {
+      const { baseElement, getByRole, getByText } = render(<Autocomplete optionsHeader={optionsHeader} />);
+      const input = getByRole('combobox');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: getByText('Current location') });
+      expect(isFlyoutOpen(baseElement)).toBeTruthy();
+    });
+
+    it('should close the results when focus leaves the options header', () => {
+      const { baseElement, getByRole, getByText } = render(<Autocomplete optionsHeader={optionsHeader} />);
+      const input = getByRole('combobox');
+      const button = getByText('Current location');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: button });
+      fireEvent.blur(button, { relatedTarget: document.body });
+      expect(isFlyoutOpen(baseElement)).toBeFalsy();
+    });
+
+    it('should keep the results open when focus moves from the options header back to the input', () => {
+      const { baseElement, getByRole, getByText } = render(<Autocomplete optionsHeader={optionsHeader} />);
+      const input = getByRole('combobox');
+      const button = getByText('Current location');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: button });
+      fireEvent.blur(button, { relatedTarget: input });
+      expect(isFlyoutOpen(baseElement)).toBeTruthy();
+    });
+
+    it('should close the results when focus moves into the results without a options header', () => {
+      const { baseElement, getByRole } = render(<Autocomplete items={items} />);
+      const input = getByRole('combobox');
+      fireEvent.focus(input);
+      fireEvent.blur(input, { relatedTarget: baseElement.getElementsByClassName('m-flyout__content')[0] });
+      expect(isFlyoutOpen(baseElement)).toBeFalsy();
+    });
+
   });
 });
