@@ -5,12 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 7.13.0 - 2026-12-18
 
 ### Fixed
 
 - Fixed a possible crash when Google Translate was used to translate button text
 - Fixed unit tests
+- Fixed an issue in the `Tooltip` component where it was possible to provide an invalid id attribute
+- Fixed `onItemClick` being called twice in the `NavigationList` component
+- Fixed the `tabIndex` attribute not being set on the `ul` element in the `NavigationList` component
+- Fixed the `Autocomplete` component not showing results when the input is focused
 - Fixed multiple WCAG 2.1 AA accessibility issues in the `Autocomplete` component:
   - Added missing `aria-controls` and `aria-activedescendant` attributes to correctly implement the ARIA combobox pattern
   - Added `role="listbox"` to the suggestion list and `role="option"` to each suggestion item
@@ -19,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fixed invalid HTML caused by `<p>` elements nested inside `<span>` elements in suggestion items
   - Changed `aria-haspopup` from `"true"` to `"listbox"` to correctly describe the popup type
   - Fixed a `SyntaxError` in the `Autocomplete` component when the "no results" item was focused, caused by an invalid `querySelector`.
+- Fixed a possible crash when Google Translate was used to translate button text
+- Fixed unit tests
 
 ### Added
 
@@ -29,16 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `id`, `ariaLabel`, `ariaMultiselectable` and `role` properties to the `FunctionalList` component
 - Added `role`, `ariaSelected`, `ariaDescribedby` and `ariaDisabled` properties to the `ListItem` component
 
-## 7.13.0-beta.0
-
-### Fixed
+### Changed
 
 - Upgraded the `Icon` component so it can be used in SSR contexts
 - Upgraded the `Modal` component so it can be used in SSR contexts
-- Fixed an issue in the `Tooltip` component where it was possible to provide an invalid id attribute
-- Fixed `onItemClick` being called twice in the `NavigationList` component
-- Fixed the `tabIndex` attribute not being set on the `ul` element in the `NavigationList` component
-- Fixed the `Autocomplete` component not showing results when the input is focused
 
 ## 7.12.0 - 2026-03-13
 
