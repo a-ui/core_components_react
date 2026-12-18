@@ -10,6 +10,18 @@ describe('UI Components - Molecules - DateRangePicker', () => {
     expect(baseElement).toBeTruthy();
   });
 
+  it('should close the calendar when pressing Escape inside it', () => {
+    const { baseElement, getAllByRole } = render(<DateRangePicker value={['2020-05-18', '2020-05-20']} />);
+
+    [0, 1].forEach((buttonIndex) => {
+      fireEvent.click(getAllByRole('button')[buttonIndex]);
+      expect(baseElement.querySelector('.is-open')).toBeTruthy();
+
+      fireEvent.keyDown(baseElement.querySelector('.m-datepicker.is-open button') as HTMLElement, { code: 'Escape' });
+      expect(baseElement.querySelector('.is-open')).toBeFalsy();
+    });
+  });
+
   it('should set the "from" value and keep the calendar open', () => {
     const mockOnChange = jest.fn();
     const { baseElement, getAllByRole, getByLabelText } = render(

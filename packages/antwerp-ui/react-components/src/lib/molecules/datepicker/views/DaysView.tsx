@@ -43,7 +43,7 @@ export function DaysView({
       }
       days.push(
         <DayButton
-          key={`day_${isValid(index) ? index.toISOString() : 'invalid'}`}
+          key={`day_${index.toISOString()}`}
           ariaLabelCurrentDay={ariaLabelCurrentDay}
           unavailableFrom={unavailableFrom}
           unavailableTo={unavailableTo}

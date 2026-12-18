@@ -14,6 +14,16 @@ describe('UI Components - Molecules - Upload', () => {
     expect(baseElement).toBeTruthy();
   });
 
+  it('should show an asterisk when the upload is required', () => {
+    const { baseElement } = render(<Upload id="test-upload" label="Files" required onChange={() => {}} />);
+    expect(baseElement.querySelector('.m-upload__message .u-text-danger')?.textContent).toBe('*');
+  });
+
+  it('should not show an asterisk when the upload is not required', () => {
+    const { baseElement } = render(<Upload id="test-upload" label="Files" onChange={() => {}} />);
+    expect(baseElement.querySelector('.m-upload__message .u-text-danger')).toBeNull();
+  });
+
   it('should handle multiple upload change', async () => {
     const onChangeMock = jest.fn();
     const { baseElement } = render(<Upload id="test-upload" onChange={onChangeMock} files={[mockFile]} />);

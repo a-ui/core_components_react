@@ -27,4 +27,10 @@ describe('UI Components - Atoms - Tooltip', () => {
     expect(tooltip).toHaveClass('a-tooltip');
     expect(tooltip.parentElement).toHaveClass('a-tooltip__base');
   });
+
+  it('should render without an anchorSelect when anchorId is empty', () => {
+    const { container } = render(<Tooltip anchorId="" text="Some tip" anchor={<span>Anchor</span>} />);
+    expect(container.querySelector('span')).toBeInTheDocument();
+    expect(container.querySelector('#tooltip-1')).not.toBeInTheDocument();
+  });
 });
