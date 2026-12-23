@@ -1,6 +1,5 @@
 import { cloneElement } from 'react';
 import { Tooltip as ReactTooltip } from 'react-tooltip';
-import 'react-tooltip/dist/react-tooltip.css';
 import { TooltipProps } from './Tooltip.types';
 
 import './Tooltip.css';
