@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 7.13.1 - 2026-12-23
+
+### Fixed
+
+- Ensure custom CSS is loaded during build, fixes issues with `Autocomplete`, `TextField`, `DateRangePicker` and `Tooltip` styles, no longer being loaded since 7.13.0.
+
 ## 7.13.0 - 2026-12-18
 
 ### Fixed
